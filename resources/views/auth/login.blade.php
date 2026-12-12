@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Administrator sign in · Identity Service</title>
-    <link rel="stylesheet" href="/css/auth.css">
+    <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
 </head>
 <body @if ($errors->any()) class="has-error" @endif>
     <header class="top-bar">

@@ -24,9 +24,15 @@ final class SecurityHeaders
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Referrer-Policy', 'no-referrer');
         $response->headers->set('X-Permitted-Cross-Domain-Policies', 'none');
+        $styles = '';
+        $assetUrl = config('app.asset_url');
+        if (is_string($assetUrl) && preg_match('~\Ahttps://[a-z0-9.-]+(?::[0-9]+)?(?:/[a-z0-9._/-]*)?\z~i', $assetUrl)) {
+            $styles = "; style-src 'self' ".rtrim($assetUrl, '/').'/css/auth.css';
+        }
+
         $response->headers->set(
             'Content-Security-Policy',
-            "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+            "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'".$styles,
         );
 
         // Only instruct browsers to pin HTTPS when the request itself arrived over TLS;

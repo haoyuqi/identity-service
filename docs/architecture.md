@@ -102,7 +102,7 @@ pages display status and target-account audit history; they do not expose
 password hashes or provide role changes, deletion, or re-enabling.
 
 HTTP responses include content-type sniffing, framing, referrer, cross-domain
-policy, and same-origin content security policies, plus
+policy, and a same-origin content security policy (with an optional exact HTTPS stylesheet URL for login CSS via `ASSET_URL`), plus
 `Strict-Transport-Security` on requests the application receives over HTTPS.
 Administrative and login route responses are marked `private, no-store`,
 including error responses finalized outside the middleware stack.

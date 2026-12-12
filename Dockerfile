@@ -4,6 +4,8 @@ FROM php:8.4-apache
 
 RUN php -r 'if (PHP_VERSION_ID < 80427) { fwrite(STDERR, "PHP 8.4.27 or newer is required." . PHP_EOL); exit(1); }'
 
+ARG ASSET_URL=
+ENV ASSET_URL=${ASSET_URL}
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 
 RUN apt-get update \
