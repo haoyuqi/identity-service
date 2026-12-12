@@ -17,6 +17,22 @@ and have the proxy sanitize forwarded headers before accepting traffic; never
 trust every address. `/up` checks process health, while `/ready`
 checks PostgreSQL and Redis before traffic is sent.
 
+`ASSET_URL` can point login CSS at a trusted HTTPS static prefix. The login
+page emits origin-only `dns-prefetch` and `preconnect` hints by default when
+that URL is valid. Set `ASSET_PRECONNECT=false` in the Compose env file and recreate the app container to disable the hints.
+Release builds accept the same `ASSET_URL` and `ASSET_PRECONNECT` public Actions
+variables.
+
+The Docker build enables Apache's Brotli output filter by default for `/css/auth.css` only. Apache negotiates `Accept-Encoding`, sends
+`Vary: Accept-Encoding` and falls back to gzip or identity when Brotli is
+unavailable. Dynamic pages stay uncompressed by Apache. The login stylesheet is only about 6 KB, so
+serving it through Apache's negotiated compressor avoids maintaining a second
+precompressed file and custom sidecar selection logic. Build with
+`--build-arg ASSET_BROTLI=false` to omit the optional module. Release builds
+accept the public Actions variable `ASSET_BROTLI` (default `true`). When
+`ASSET_URL` points to a separate static server, configure compression on that
+server as well.
+
 ## Environment file
 
 Copy [compose.env.example](../compose.env.example) to the ignored `.env` and fill

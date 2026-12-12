@@ -4,6 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Administrator sign in · Identity Service</title>
+    @if ($assetOrigin !== null)
+        <link rel="preconnect" href="{{ $assetOrigin }}">
+        <link rel="dns-prefetch" href="{{ $assetOrigin }}">
+    @endif
     <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
 </head>
 <body @if ($errors->any()) class="has-error" @endif>

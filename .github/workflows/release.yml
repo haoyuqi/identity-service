@@ -127,7 +127,10 @@ jobs:
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
-          build-args: ASSET_URL=${{ vars.ASSET_URL }}
+          build-args: |
+            ASSET_URL=${{ vars.ASSET_URL }}
+            ASSET_PRECONNECT=${{ vars.ASSET_PRECONNECT || 'true' }}
+            ASSET_BROTLI=${{ vars.ASSET_BROTLI || 'true' }}
           push: true
           platforms: linux/amd64,linux/arm64
           tags: |

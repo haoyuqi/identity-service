@@ -4,8 +4,6 @@ FROM php:8.4-apache
 
 RUN php -r 'if (PHP_VERSION_ID < 80427) { fwrite(STDERR, "PHP 8.4.27 or newer is required." . PHP_EOL); exit(1); }'
 
-ARG ASSET_URL=
-ENV ASSET_URL=${ASSET_URL}
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 
 RUN apt-get update \
@@ -30,6 +28,19 @@ RUN composer install \
     --no-scripts \
     --prefer-dist \
     --no-autoloader
+
+ARG ASSET_URL=
+ARG ASSET_PRECONNECT=true
+ARG ASSET_BROTLI=true
+ENV ASSET_URL=${ASSET_URL} ASSET_PRECONNECT=${ASSET_PRECONNECT}
+
+# Keep the deflate module, but replace Debian's broad text filter with the CSS chain in the vhost.
+RUN rm /etc/apache2/mods-enabled/deflate.conf \
+    && case "$ASSET_BROTLI" in \
+        true) a2enmod brotli ;; \
+        false) ;; \
+        *) echo "ASSET_BROTLI must be true or false" >&2; exit 1 ;; \
+    esac
 
 COPY . .
 

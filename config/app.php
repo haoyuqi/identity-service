@@ -56,6 +56,8 @@ return [
 
     'asset_url' => env('ASSET_URL'),
 
+    'asset_preconnect' => filter_var(env('ASSET_PRECONNECT', true), FILTER_VALIDATE_BOOLEAN),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
