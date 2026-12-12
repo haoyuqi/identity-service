@@ -41,6 +41,7 @@ Fill in the connections in `.env`, then serve the `public/` directory behind TLS
 | Variable | Purpose |
 | --- | --- |
 | `APP_KEY` | Encrypts session data. Keep it across deployments. |
+| `ASSET_URL` | Optional trusted HTTPS asset prefix, e.g. `https://static.example.org/identity`. Serve `css/auth.css` there before enabling. Set at runtime, as a Docker build argument or as a public Actions variable for releases. Leave unset for same-origin assets. Use a DNS host and simple path without query or fragment. CSP permits only that external stylesheet. |
 | `APP_URL` | Public origin behind the reverse proxy. |
 | `DB_*` | PostgreSQL 18 connection. |
 | `SESSION_DRIVER`, `SESSION_CONNECTION` | Redis session storage. |
