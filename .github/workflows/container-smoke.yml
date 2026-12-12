@@ -124,6 +124,19 @@ jobs:
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/ready)" = 200
           test -n "$(curl --silent --head http://127.0.0.1:8080/up | tr -d '\r' | awk -F': ' 'tolower($1)=="x-request-id" {print $2}')"
 
+      - name: Check login stylesheet negotiation
+        run: sh .github/scripts/smoke-assets.sh http://127.0.0.1:8080 br
+
+      - name: Verify the gzip fallback without Brotli
+        if: matrix.platform == 'linux/amd64'
+        run: |
+          docker buildx build --platform linux/amd64 --build-arg ASSET_BROTLI=false --load --tag identity-service:no-brotli .
+          docker run --detach --rm --name identity-no-brotli --publish 127.0.0.1:8082:8080 \
+            -e APP_KEY -e SESSION_DRIVER=array -e CACHE_STORE=array identity-service:no-brotli
+          trap 'docker stop identity-no-brotli' EXIT
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:8082/up >/dev/null
+          sh .github/scripts/smoke-assets.sh http://127.0.0.1:8082 gzip
+
       - name: Verify Compose dependency modes and bundled startup
         if: matrix.platform == 'linux/amd64'
         run: sh .github/scripts/smoke-compose.sh

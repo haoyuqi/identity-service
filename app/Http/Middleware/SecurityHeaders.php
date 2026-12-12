@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\AssetOrigin;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,7 +27,7 @@ final class SecurityHeaders
         $response->headers->set('X-Permitted-Cross-Domain-Policies', 'none');
         $styles = '';
         $assetUrl = config('app.asset_url');
-        if (is_string($assetUrl) && preg_match('~\Ahttps://[a-z0-9.-]+(?::[0-9]+)?(?:/[a-z0-9._/-]*)?\z~i', $assetUrl)) {
+        if (AssetOrigin::fromPrefix($assetUrl) !== null) {
             $styles = "; style-src 'self' ".rtrim($assetUrl, '/').'/css/auth.css';
         }
 

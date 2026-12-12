@@ -42,6 +42,8 @@ Fill in the connections in `.env`, then serve the `public/` directory behind TLS
 | --- | --- |
 | `APP_KEY` | Encrypts session data. Keep it across deployments. |
 | `ASSET_URL` | Optional trusted HTTPS asset prefix, e.g. `https://static.example.org/identity`. Serve `css/auth.css` there before enabling. Set at runtime, as a Docker build argument or as a public Actions variable for releases. Leave unset for same-origin assets. Use a DNS host and simple path without query or fragment. CSP permits only that external stylesheet. |
+| `ASSET_PRECONNECT` | Emit `dns-prefetch` and `preconnect` hints for only the valid origin parsed from `ASSET_URL`. Defaults to `true`; no hints appear without a valid asset URL. Set to `false` to disable both. Can be overridden at runtime. |
+| `ASSET_BROTLI` | Docker build option for Apache negotiated Brotli compression of the static login stylesheet. Defaults to `true`; pass `--build-arg ASSET_BROTLI=false` to omit the module. Apache handles encoding negotiation and falls back to gzip or identity. |
 | `APP_URL` | Public origin behind the reverse proxy. |
 | `DB_*` | PostgreSQL 18 connection. |
 | `SESSION_DRIVER`, `SESSION_CONNECTION` | Redis session storage. |
