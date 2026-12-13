@@ -46,7 +46,7 @@ Vite 会把 `resources/css/auth.css` 构建为 `public/build/assets/auth-<hash>.
 | 变量 | 用途 |
 | --- | --- |
 | `APP_KEY` | 加密会话数据，部署之间保持不变。 |
-| `ASSET_URL` | 可选的受信任 HTTPS 静态资源前缀，例如 `https://static.example.org/identity`。启用前需在该地址发布 `build/assets/` 下的 Vite 构建产物。可在运行时、Docker 构建参数或 Release 工作流公开变量中设置；留空时使用同源资源。使用 DNS 主机和不含查询或片段的简单路径。CSP 仅允许该构建目录。 |
+| `ASSET_URL` | 可选的受信任 HTTPS 静态资源前缀，例如 `https://static.example.org/identity`。启用前需在该地址提供镜像构建产物中的 `build/assets/`（反向代理或复制均可）；`build/manifest.json` 保留在应用内，无需公开。可在运行时、Docker 构建参数或 Release 工作流公开变量中设置；留空时使用同源资源。使用 DNS 主机和不含查询或片段的简单路径。CSP 仅允许该构建目录。 |
 | `ASSET_PRECONNECT` | 为从 `ASSET_URL` 解析出的有效 origin 添加 `dns-prefetch` 和 `preconnect` 提示。默认 `true`；没有有效资源 URL 时不会输出提示。设为 `false` 可关闭，并可在运行时覆盖。 |
 | `ASSET_BROTLI` | 用于 Apache 协商式 Brotli 压缩 `build/assets/` 下登录样式表的 Docker 构建选项。默认 `true`；使用 `--build-arg ASSET_BROTLI=false` 可省略模块。Apache 负责协商编码，并可回退到 gzip 或无压缩响应。 |
 | `APP_URL` | 反向代理后的对外访问地址。 |
