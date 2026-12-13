@@ -17,19 +17,29 @@ and have the proxy sanitize forwarded headers before accepting traffic; never
 trust every address. `/up` checks process health, while `/ready`
 checks PostgreSQL and Redis before traffic is sent.
 
-`ASSET_URL` can point login CSS at a trusted HTTPS static prefix. The login
-page emits origin-only `dns-prefetch` and `preconnect` hints by default when
-that URL is valid. Set `ASSET_PRECONNECT=false` in the Compose env file and recreate the app container to disable the hints.
-Release builds accept the same `ASSET_URL` and `ASSET_PRECONNECT` public Actions
-variables.
+`ASSET_URL` can point the Vite-built login stylesheet at a trusted HTTPS static
+prefix. The static origin must publish the contents of `public/build`, including
+`build/assets/` and `build/manifest.json`; the login page requests
+`build/assets/auth-<hash>.css` through `@vite`. The login page emits origin-only
+`dns-prefetch` and `preconnect` hints by default when that URL is valid. Set
+`ASSET_PRECONNECT=false` in the Compose env file and recreate the app container
+to disable the hints. Release builds accept the same `ASSET_URL` and
+`ASSET_PRECONNECT` public Actions variables.
 
-The Docker build enables Apache's Brotli output filter by default for `/css/auth.css` only. Apache negotiates `Accept-Encoding`, sends
+The Dockerfile runs `npm ci && npm run build` in a Node assets stage and copies
+`public/build` into the final image; the runtime image does not include Node.
+Vite writes a content hash into the CSS filename, so a changed stylesheet gets a
+new URL and unchanged content keeps the same one. Publish the new build output
+before routing traffic to a new image so the new URL resolves.
+
+The Docker build enables Apache's Brotli output filter by default for
+`build/assets/*.css` only. Apache negotiates `Accept-Encoding`, sends
 `Vary: Accept-Encoding` and falls back to gzip or identity when Brotli is
-unavailable. Dynamic pages stay uncompressed by Apache. The login stylesheet is only about 6 KB, so
-serving it through Apache's negotiated compressor avoids maintaining a second
-precompressed file and custom sidecar selection logic. Build with
-`--build-arg ASSET_BROTLI=false` to omit the optional module. Release builds
-accept the public Actions variable `ASSET_BROTLI` (default `true`). When
+unavailable. Dynamic pages stay uncompressed by Apache. The login stylesheet is
+only about 5 KB, so serving it through Apache's negotiated compressor avoids
+maintaining a second precompressed file and custom sidecar selection logic.
+Build with `--build-arg ASSET_BROTLI=false` to omit the optional module. Release
+builds accept the public Actions variable `ASSET_BROTLI` (default `true`). When
 `ASSET_URL` points to a separate static server, configure compression on that
 server as well.
 

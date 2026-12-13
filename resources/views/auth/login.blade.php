@@ -8,7 +8,7 @@
         <link rel="preconnect" href="{{ $assetOrigin }}">
         <link rel="dns-prefetch" href="{{ $assetOrigin }}">
     @endif
-    <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+    @vite('resources/css/auth.css')
 </head>
 <body @if ($errors->any()) class="has-error" @endif>
     <header class="top-bar">

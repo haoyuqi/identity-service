@@ -9,9 +9,11 @@ final class LoginPageViewTest extends TestCase
 {
     public function test_login_page_uses_same_origin_stylesheet_without_inline_styles_or_scripts(): void
     {
-        $stylesheet = public_path('css/auth.css');
-        $this->assertFileExists($stylesheet);
-        $this->assertNotEmpty(file_get_contents($stylesheet));
+        $source = resource_path('css/auth.css');
+        $this->assertFileExists($source);
+        $this->assertNotEmpty(file_get_contents($source));
+
+        $url = asset('build/'.$this->builtStylesheet());
 
         $response = $this->get(route('login'))
             ->assertDontSee('rel="dns-prefetch"', false)
@@ -20,12 +22,20 @@ final class LoginPageViewTest extends TestCase
         $response->assertOk()
             ->assertSee('Identity Service')
             ->assertSee('Administrator sign in')
-            ->assertSee('<link rel="stylesheet" href="'.asset('css/auth.css').'">', false)
+            ->assertSee('<link rel="stylesheet" href="'.$url.'" />', false)
             ->assertDontSee('<style', false)
             ->assertDontSee('style="', false)
             ->assertDontSee('<script', false)
             ->assertDontSee('class="has-error"', false)
             ->assertDontSee('role="alert"', false);
+    }
+
+    public function test_built_stylesheet_uses_a_content_hash_filename(): void
+    {
+        $file = $this->builtStylesheet();
+
+        $this->assertMatchesRegularExpression('#^assets/auth-[A-Za-z0-9_-]+\.css$#', $file);
+        $this->assertFileExists(public_path('build/'.$file));
     }
 
     public function test_login_page_allows_only_the_configured_external_stylesheet(): void
@@ -34,14 +44,16 @@ final class LoginPageViewTest extends TestCase
         config(['app.asset_url' => $prefix]);
         url()->useAssetOrigin($prefix);
 
+        $url = $prefix.'build/'.$this->builtStylesheet();
+
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('<link rel="dns-prefetch" href="https://static.example.org:8443">', false)
             ->assertSee('<link rel="preconnect" href="https://static.example.org:8443">', false)
-            ->assertSee('<link rel="stylesheet" href="'.$prefix.'css/auth.css">', false)
+            ->assertSee('<link rel="stylesheet" href="'.$url.'" />', false)
             ->assertHeader(
                 'Content-Security-Policy',
-                "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; style-src 'self' ".$prefix.'css/auth.css',
+                "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; style-src 'self' ".$prefix.'build/assets/',
             );
     }
 
@@ -51,9 +63,11 @@ final class LoginPageViewTest extends TestCase
         config(['app.asset_url' => $prefix, 'app.asset_preconnect' => false]);
         url()->useAssetOrigin($prefix);
 
+        $url = $prefix.'/build/'.$this->builtStylesheet();
+
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('href="'.$prefix.'/css/auth.css"', false)
+            ->assertSee('href="'.$url.'"', false)
             ->assertDontSee('rel="dns-prefetch"', false)
             ->assertDontSee('rel="preconnect"', false);
     }
@@ -98,5 +112,22 @@ final class LoginPageViewTest extends TestCase
             ->assertSee('role="alert"', false)
             ->assertSee('aria-invalid="true"', false)
             ->assertSee('value="not-an-email"', false);
+    }
+
+    private function builtStylesheet(): string
+    {
+        $manifestPath = public_path('build/manifest.json');
+        $this->assertFileExists($manifestPath, 'Build the frontend assets before running the test suite.');
+
+        $manifest = json_decode(
+            (string) file_get_contents($manifestPath),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+
+        $file = $manifest['resources/css/auth.css']['file'] ?? null;
+        $this->assertIsString($file);
+
+        return $file;
     }
 }

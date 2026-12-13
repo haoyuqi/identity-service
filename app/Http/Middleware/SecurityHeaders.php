@@ -28,7 +28,7 @@ final class SecurityHeaders
         $styles = '';
         $assetUrl = config('app.asset_url');
         if (AssetOrigin::fromPrefix($assetUrl) !== null) {
-            $styles = "; style-src 'self' ".rtrim($assetUrl, '/').'/css/auth.css';
+            $styles = "; style-src 'self' ".rtrim($assetUrl, '/').'/build/assets/';
         }
 
         $response->headers->set(

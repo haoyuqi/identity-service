@@ -1,3 +1,14 @@
+FROM node:24-bookworm-slim AS assets
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+
+COPY vite.config.js ./
+COPY resources ./resources
+RUN npm run build
+
 FROM composer:2 AS composer
 
 FROM php:8.4-apache
@@ -43,12 +54,13 @@ RUN rm /etc/apache2/mods-enabled/deflate.conf \
     esac
 
 COPY . .
+COPY --from=assets /app/public/build ./public/build
 
 RUN composer dump-autoload --no-dev --classmap-authoritative --no-scripts \
     && php artisan package:discover --ansi \
     && sed -i 's#^PidFile .*#PidFile /tmp/apache2.pid#' /etc/apache2/apache2.conf \
     && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs \
-    && chown -R www-data:www-data storage bootstrap/cache /var/run/apache2 /var/lock/apache2 /var/log/apache2
+    && chown -R www-data:www-data storage bootstrap/cache public/build /var/run/apache2 /var/lock/apache2 /var/log/apache2
 
 USER www-data
 
