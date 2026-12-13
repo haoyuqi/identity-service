@@ -16,6 +16,7 @@ auth.json
 .vscode
 vendor
 node_modules
+public/build
 tests
 docs
 README.md

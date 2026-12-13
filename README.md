@@ -20,6 +20,7 @@ There is no public registration, self-service password reset or token API. Admin
 
 - PHP 8.4.27 or later, or 8.5.12 or later on PHP 8.5, with `pdo_pgsql` and `redis`
 - Composer 2
+- Node.js 24 and npm for the Vite asset build
 - PostgreSQL 18
 - Redis
 
@@ -27,6 +28,8 @@ There is no public registration, self-service password reset or token API. Admin
 
 ```sh
 composer install
+npm ci
+npm run build
 cp .env.example .env
 php artisan key:generate
 php artisan migrate
@@ -38,12 +41,14 @@ Fill in the connections in `.env`, then serve the `public/` directory behind TLS
 
 `.env.example` holds working local values; production secrets belong in the platform secret store.
 
+Vite builds `resources/css/auth.css` into `public/build/assets/auth-<hash>.css` and writes `public/build/manifest.json`; `@vite` reads that manifest, so changing the stylesheet changes its hashed URL while unchanged content keeps the same one. The build output is not committed.
+
 | Variable | Purpose |
 | --- | --- |
 | `APP_KEY` | Encrypts session data. Keep it across deployments. |
-| `ASSET_URL` | Optional trusted HTTPS asset prefix, e.g. `https://static.example.org/identity`. Serve `css/auth.css` there before enabling. Set at runtime, as a Docker build argument or as a public Actions variable for releases. Leave unset for same-origin assets. Use a DNS host and simple path without query or fragment. CSP permits only that external stylesheet. |
+| `ASSET_URL` | Optional trusted HTTPS asset prefix, e.g. `https://static.example.org/identity`. Serve the Vite build output under `build/assets/` there before enabling. Set at runtime, as a Docker build argument or as a public Actions variable for releases. Leave unset for same-origin assets. Use a DNS host and simple path without query or fragment. CSP permits only that build directory. |
 | `ASSET_PRECONNECT` | Emit `dns-prefetch` and `preconnect` hints for only the valid origin parsed from `ASSET_URL`. Defaults to `true`; no hints appear without a valid asset URL. Set to `false` to disable both. Can be overridden at runtime. |
-| `ASSET_BROTLI` | Docker build option for Apache negotiated Brotli compression of the static login stylesheet. Defaults to `true`; pass `--build-arg ASSET_BROTLI=false` to omit the module. Apache handles encoding negotiation and falls back to gzip or identity. |
+| `ASSET_BROTLI` | Docker build option for Apache negotiated Brotli compression of the built login stylesheet under `build/assets/`. Defaults to `true`; pass `--build-arg ASSET_BROTLI=false` to omit the module. Apache handles encoding negotiation and falls back to gzip or identity. |
 | `APP_URL` | Public origin behind the reverse proxy. |
 | `DB_*` | PostgreSQL 18 connection. |
 | `SESSION_DRIVER`, `SESSION_CONNECTION` | Redis session storage. |
@@ -80,7 +85,7 @@ Both hide the password input and never accept it as an argument. Each change com
 | `composer audit --locked --no-interaction` | Audit locked dependencies. |
 | `osv-scanner scan --lockfile composer.lock` | Scan locked dependencies with OSV-Scanner; CI adds it as a step after `composer audit` in the quality job. |
 
-Tests need a dedicated PostgreSQL 18 role and database:
+Build the frontend assets with `npm ci && npm run build` before running the suite; `@vite` reads `public/build/manifest.json`. Tests need a dedicated PostgreSQL 18 role and database:
 
 ```sql
 CREATE ROLE identity_service_test LOGIN CREATEDB NOSUPERUSER;

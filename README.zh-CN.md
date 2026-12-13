@@ -20,6 +20,7 @@ Identity Service 是一个基于 Laravel 13 的私有管理员控制台。账号
 
 - PHP 8.4.27 或更高版本；使用 PHP 8.5 时需 8.5.12 或更高，并启用 `pdo_pgsql` 与 `redis`
 - Composer 2
+- 用于 Vite 资源构建的 Node.js 24 与 npm
 - PostgreSQL 18
 - Redis
 
@@ -27,6 +28,8 @@ Identity Service 是一个基于 Laravel 13 的私有管理员控制台。账号
 
 ```sh
 composer install
+npm ci
+npm run build
 cp .env.example .env
 php artisan key:generate
 php artisan migrate
@@ -38,12 +41,14 @@ php artisan migrate
 
 `.env.example` 提供了可直接用于本地的取值；生产环境的凭据应放在平台的密钥管理服务中。
 
+Vite 会把 `resources/css/auth.css` 构建为 `public/build/assets/auth-<hash>.css`，并生成 `public/build/manifest.json`；`@vite` 读取该 manifest，因此样式内容变化时带哈希的 URL 随之变化，内容不变时 URL 保持稳定。构建产物不提交到仓库。
+
 | 变量 | 用途 |
 | --- | --- |
 | `APP_KEY` | 加密会话数据，部署之间保持不变。 |
-| `ASSET_URL` | 可选的受信任 HTTPS 静态资源前缀，例如 `https://static.example.org/identity`。需先在该地址提供 `css/auth.css`。可在运行时、Docker 构建参数或 Release 工作流公开变量中设置；留空时使用同源资源。使用 DNS 主机和不含查询或片段的简单路径。CSP 仅允许该外部样式表。 |
+| `ASSET_URL` | 可选的受信任 HTTPS 静态资源前缀，例如 `https://static.example.org/identity`。启用前需在该地址发布 `build/assets/` 下的 Vite 构建产物。可在运行时、Docker 构建参数或 Release 工作流公开变量中设置；留空时使用同源资源。使用 DNS 主机和不含查询或片段的简单路径。CSP 仅允许该构建目录。 |
 | `ASSET_PRECONNECT` | 为从 `ASSET_URL` 解析出的有效 origin 添加 `dns-prefetch` 和 `preconnect` 提示。默认 `true`；没有有效资源 URL 时不会输出提示。设为 `false` 可关闭，并可在运行时覆盖。 |
-| `ASSET_BROTLI` | 用于 Apache 协商式 Brotli 压缩登录样式表的 Docker 构建选项。默认 `true`；使用 `--build-arg ASSET_BROTLI=false` 可省略模块。Apache 负责协商编码，并可回退到 gzip 或无压缩响应。 |
+| `ASSET_BROTLI` | 用于 Apache 协商式 Brotli 压缩 `build/assets/` 下登录样式表的 Docker 构建选项。默认 `true`；使用 `--build-arg ASSET_BROTLI=false` 可省略模块。Apache 负责协商编码，并可回退到 gzip 或无压缩响应。 |
 | `APP_URL` | 反向代理后的对外访问地址。 |
 | `DB_*` | PostgreSQL 18 连接。 |
 | `SESSION_DRIVER`、`SESSION_CONNECTION` | Redis 会话存储。 |
@@ -80,7 +85,7 @@ php artisan migrate
 | `composer audit --locked --no-interaction` | 审计锁定版本的依赖。 |
 | `osv-scanner scan --lockfile composer.lock` | 使用 OSV-Scanner 扫描锁定版本的依赖；CI 在 quality 任务中于 `composer audit` 之后新增该步骤。 |
 
-测试需要独立的 PostgreSQL 18 角色与数据库：
+运行测试前先用 `npm ci && npm run build` 构建前端资源；`@vite` 需要读取 `public/build/manifest.json`。测试需要独立的 PostgreSQL 18 角色与数据库：
 
 ```sql
 CREATE ROLE identity_service_test LOGIN CREATEDB NOSUPERUSER;
