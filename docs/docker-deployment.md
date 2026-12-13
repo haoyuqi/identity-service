@@ -18,19 +18,24 @@ trust every address. `/up` checks process health, while `/ready`
 checks PostgreSQL and Redis before traffic is sent.
 
 `ASSET_URL` can point the Vite-built login stylesheet at a trusted HTTPS static
-prefix. The static origin must publish the contents of `public/build`, including
-`build/assets/` and `build/manifest.json`; the login page requests
-`build/assets/auth-<hash>.css` through `@vite`. The login page emits origin-only
-`dns-prefetch` and `preconnect` hints by default when that URL is valid. Set
-`ASSET_PRECONNECT=false` in the Compose env file and recreate the app container
-to disable the hints. Release builds accept the same `ASSET_URL` and
-`ASSET_PRECONNECT` public Actions variables.
+prefix. The application reads `public/build/manifest.json` from the image; the
+static host only needs to serve the hashed files under `build/assets/`, either
+by proxying that path to the application or by copying the image's
+`public/build` output to its document root. Do not expose `manifest.json`
+publicly. The login page emits origin-only `dns-prefetch` and `preconnect` hints
+by default when that URL is valid. Set `ASSET_PRECONNECT=false` in the Compose
+env file and recreate the app container to disable the hints. Release builds
+accept the same `ASSET_URL` and `ASSET_PRECONNECT` public Actions variables.
 
 The Dockerfile runs `npm ci && npm run build` in a Node assets stage and copies
 `public/build` into the final image; the runtime image does not include Node.
 Vite writes a content hash into the CSS filename, so a changed stylesheet gets a
-new URL and unchanged content keeps the same one. Publish the new build output
-before routing traffic to a new image so the new URL resolves.
+new URL and unchanged content keeps the same one. `build/assets/` can therefore
+be served with `Cache-Control: public, max-age=31536000, immutable`. Make the
+new hashed file reachable before routing traffic to the new image. When the
+static host proxies to the application, the new image provides the file, but
+the proxy location must allow `build/assets/<name>-<hash>.<ext>` for GET
+requests and only that directory.
 
 The Docker build enables Apache's Brotli output filter by default for
 `build/assets/*.css` only. Apache negotiates `Accept-Encoding`, sends
