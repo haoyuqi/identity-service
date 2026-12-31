@@ -25,7 +25,7 @@ Run the commands in README's *Testing* section. The suite needs the dedicated te
 
 ## Delivery
 
-- Branch from `main` as `<type>/<issue-number>-<kebab-case-description>`, or `<type>/<kebab-case-description>` when there is no issue. Supported types: `feat`, `fix`, `docs`, `refactor`, `test`, `style`, `chore`, `ci`.
+- Branch from `main` as `<type>/<kebab-case-description>`. Supported types: `feat`, `fix`, `docs`, `refactor`, `test`, `style`, `chore`, `ci`.
 - Commit messages and pull request titles use `<type>(<scope>): <imperative summary>` in English, lowercase, without a trailing period, within 72 characters. Use `!` only for breaking changes and describe the compatibility impact.
 - Submit through a pull request into `main`; never push directly to `main` and do not create long-lived `develop` or version branches.
 - Keep each change focused, describe its effect on interfaces, data, security and failure behavior, and link the checks that exercise it.
